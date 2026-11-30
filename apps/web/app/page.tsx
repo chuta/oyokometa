@@ -5,15 +5,16 @@ export default function HomePage() {
         <div className="hero-inner">
           <div className="hero-stage">
             <div className="hero-copy">
-              <p className="kicker">Image provenance</p>
-              <h1>What can this image tell you?</h1>
+              <p className="kicker">Election record provenance</p>
+              <h1>What can this result sheet actually show?</h1>
               <p className="lede">
-                An image can tell a story its file does not. See what can be established, what has been
-                detected, and what remains uncertain.
+                Oyokometa helps election observers, civic groups, media and citizens inspect the file
+                behind a polling-unit result sheet or election image.
               </p>
               <p className="lede lede-follow">
-                There is no real or fake verdict, and no authenticity score. The evidence and its limits
-                stay visible.
+                See what the metadata, technical signals and signed record can establish, and what they
+                leave uncertain. There is no real or fake verdict and no authenticity score. The evidence
+                and its limits stay visible.
               </p>
             </div>
             <img
@@ -25,27 +26,26 @@ export default function HomePage() {
             />
           </div>
           <div className="hero-actions">
-            <a className="action-card primary" href="/analyze">
-              <strong>Analyze an image</strong>
-              <span>Free Quick Scan. Inspect the file, its metadata and its technical signals.</span>
+            <a className="action-card primary" href="/civic/result-sheet">
+              <strong>Check a result sheet</strong>
+              <span>Submit a polling-unit sheet. Preserve the file and review its provenance. Not an official result.</span>
             </a>
-            <a className="action-card" href="/create">
-              <strong>Create a record</strong>
-              <span>Register the exact bytes you control. Not a claim of authorship.</span>
+            <a className="action-card" href="/analyze">
+              <strong>Analyze an image</strong>
+              <span>Free Quick Scan. Inspect the file, its metadata and technical signals.</span>
             </a>
             <a className="action-card" href="/capture">
               <strong>Capture a photo</strong>
-              <span>Send a one-time link. The photo is taken in the browser, then signed as received.</span>
+              <span>Send a one-time link. The photo is taken in the browser and signed as received.</span>
             </a>
             <a className="action-card" href="/verify">
               <strong>Verify a file</strong>
-              <span>Check whether a file matches a registered record. A match is of bytes.</span>
+              <span>Check whether a file matches a registered record. A match is of bytes, not of meaning.</span>
             </a>
           </div>
           <p className="meta-line">
             Forensic signals can be uncertain. A file&apos;s provenance does not establish whether
-            the event depicted actually happened. Still images only: JPEG, PNG, WebP, HEIC/HEIF or
-            TIFF, up to 25 MB.
+            the event depicted actually happened. Still images only.
           </p>
         </div>
       </section>
