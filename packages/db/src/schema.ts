@@ -706,6 +706,24 @@ export const clientRequestEvents = pgTable("client_request_events", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const bulkCreditRequests = pgTable(
+  "bulk_credit_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    referenceCode: text("reference_code").notNull().unique(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    name: text("name").notNull(),
+    email: text("email").notNull(),
+    organizationName: text("organization_name").notNull(),
+    applicantType: text("applicant_type").notNull(),
+    country: text("country").notNull(),
+    need: text("need").notNull(),
+    invoiceNeeded: boolean("invoice_needed").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("bulk_credit_requests_email_idx").on(t.email, t.createdAt)],
+);
+
 export const feedbackMessages = pgTable(
   "feedback_messages",
   {

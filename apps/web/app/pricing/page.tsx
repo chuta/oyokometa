@@ -58,6 +58,44 @@ export default function PricingPage() {
         cards. A bank transfer in that checkout adds a flat 1.5% charge, and credits are added when
         the payment is confirmed. <a href="/credits">Buy credits</a>. <a href="/credits/terms">Credit terms</a>.
       </p>
+
+      <h2 className="text-2xl mb-4 mt-12">Bulk credit for partners</h2>
+      <p className="text-muted max-w-2xl">
+        Request bulk credit if you watch an election or check public claims. This is a short application, reviewed
+        by hand. It is not an enterprise sales process, and it does not open a self-serve organisation checkout.
+      </p>
+      <ul className="partner-list">
+        <li>Accredited election observers</li>
+        <li>Civic monitoring groups</li>
+        <li>Media and fact-checking teams</li>
+        <li>Party situation rooms and academic researchers</li>
+      </ul>
+      <p className="max-w-2xl">A reviewed request can include:</p>
+      <ul className="partner-list">
+        <li>Bulk credits at cost, or at a subsidised rate.</li>
+        <li>A higher monthly free allowance.</li>
+        <li>Priority review, or a shared workspace, where that fits the work.</li>
+        <li>An invoice or receipt your funder can file.</li>
+      </ul>
+      <p className="partner-actions">
+        <a className="btn" href="/pricing/bulk">
+          Request bulk credit
+        </a>
+      </p>
+
+      <h2 className="text-2xl mb-4 mt-12">For donors and grant partners</h2>
+      <p className="text-muted max-w-2xl">Credits pay for compute and review. They are not a charge for the facts.</p>
+      <p className="max-w-2xl">
+        Quick Scan, Verify, and the preservation of civic evidence stay free or heavily subsidised for civic use.
+        Partner bulk credits are offered at or near cost. Credits bought by individuals cover the remaining use and
+        keep the service going. Open tools and fact-checking desks use the same split: the public record stays open,
+        and the cost of running the checks is recovered.
+      </p>
+      <p className="partner-actions">
+        <a className="btn" href="/pricing/bulk?as=donor">
+          Talk about a grant
+        </a>
+      </p>
     </article>
   );
 }

@@ -56,8 +56,8 @@ export default function PrivacyPage() {
         </li>
         <li>An email address or other contact detail, if you choose to give one.</li>
         <li>
-          Messages on the contact form, a solution request, an appeal on a published case, an abuse
-          report, or a data-rights request.
+          Messages on the contact form, a solution request, a bulk credit request, an appeal on a published
+          case, an abuse report, or a data-rights request.
         </li>
       </ul>
       <p>

@@ -252,6 +252,24 @@ export async function sendFeedbackReceipt(input: { email: string; reference: str
   return out.sent;
 }
 
+export async function sendBulkCreditReceipt(input: { email: string; reference: string }) {
+  const origin = publicAppOrigin();
+  const out = await sendTransactional({
+    to: input.email,
+    subject: `We received your bulk credit request (${input.reference})`,
+    kicker: "Credits",
+    heading: "We've received your request",
+    preheader: `Reference ${input.reference}. Credits are added after review.`,
+    paragraphs: [
+      "Your bulk credit request is with Oyokometa for review. This message confirms receipt only. Credits are not added until the request is reviewed.",
+    ],
+    details: [{ label: "Reference", value: input.reference }],
+    ctaLabel: "View pricing",
+    ctaUrl: `${origin}/pricing`,
+  });
+  return out.sent;
+}
+
 export async function sendAdminNotice(subject: string, paragraphs: string[]) {
   const to = process.env.ADMIN_EMAIL?.trim();
   if (!to) return;

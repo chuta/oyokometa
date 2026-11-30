@@ -19,6 +19,7 @@ import { disputeRoutes } from "./routes/disputes.js";
 import { accountRoutes } from "./routes/account.js";
 import { solutionRoutes } from "./routes/solutions.js";
 import { feedbackRoutes } from "./routes/feedback.js";
+import { bulkCreditRoutes } from "./routes/bulk-credits.js";
 import { captureRoutes } from "./routes/captures.js";
 import { civicRoutes } from "./routes/civic.js";
 import { getSigner, retiredKeys } from "./signing/kms.js";
@@ -69,6 +70,7 @@ v1.route("/", disputeRoutes);
 v1.route("/", accountRoutes);
 v1.route("/", solutionRoutes);
 v1.route("/", feedbackRoutes);
+v1.route("/", bulkCreditRoutes);
 v1.route("/", captureRoutes);
 v1.route("/", civicRoutes);
 v1.notFound((c) =>
