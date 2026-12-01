@@ -24,6 +24,17 @@ import { analyzeC2pa, C2PA_PRODUCER } from "./analyzers/c2pa.js";
 import { mapScore, runDetectors, shouldReleaseDeepHold, DETECTOR_PRODUCER } from "./analyzers/detectors.js";
 import { manipulationCheckFromRaw } from "@oyokometa/evidence";
 import { MALWARE_PRODUCER, scanMalware } from "./analyzers/malware.js";
+import {
+  documentFieldsFromPdfTags,
+  embeddedCameraLabel,
+  extractEmbeddedImages,
+  PDF_CHECK_NOTE,
+  PDF_RENDER_NOTE,
+  PDF_RENDERER,
+  pdfDocumentMetadata,
+  readSinglePagePdf,
+  renderPdfPage,
+} from "./analyzers/pdf.js";
 import { CONTENT_POLICY_PRODUCER, moderateAdultContent } from "./analyzers/moderation.js";
 import { ev } from "./evidence-factory.js";
 
@@ -112,9 +123,20 @@ export async function runPipeline(jobId: string): Promise<void> {
       );
     }
 
+    const pdfDocument = magic.mime === "application/pdf" ? await readSinglePagePdf(buf) : null;
+
     await setStage(jobId, "fingerprinting");
     const decode = await Promise.race([
-      decodeImage(buf),
+      pdfDocument
+        ? renderPdfPage(buf).then((page) => ({
+            previewJpeg: page.jpeg,
+            width: page.width,
+            height: page.height,
+            space: null as string | null,
+            iccName: null as string | null,
+            primaryFrameNote: null as string | null,
+          }))
+        : decodeImage(buf),
       new Promise<never>((_, rej) =>
         setTimeout(() => rej(Object.assign(new Error("timeout"), { code: "timeout" })), 30_000),
       ),
@@ -141,7 +163,7 @@ export async function runPipeline(jobId: string): Promise<void> {
     }
 
     const hash = sha256(buf);
-    const phash = await perceptualHash(buf);
+    const phash = await perceptualHash(pdfDocument ? decode.previewJpeg : buf);
 
     await db
       .update(assets)
@@ -161,7 +183,8 @@ export async function runPipeline(jobId: string): Promise<void> {
     await db.update(assets).set({ previewKey }).where(eq(assets.id, asset.id));
 
     await setStage(jobId, "metadata");
-    const meta = await extractMetadata(buf);
+    const meta = pdfDocument ? pdfDocumentMetadata(pdfDocument.tags) : await extractMetadata(buf);
+    const document = pdfDocument ? documentFieldsFromPdfTags(pdfDocument.tags) : null;
     analyzerVersions.metadata = meta.producer;
     await db.insert(rawOutputs).values({
       jobId,
@@ -169,7 +192,59 @@ export async function runPipeline(jobId: string): Promise<void> {
       payload: meta.raw as Record<string, unknown>,
     });
 
-    if (!meta.hasExif) {
+    if (document) {
+      analyzerVersions.pdf_render = PDF_RENDERER;
+      const documentRows: [string, string | undefined, string][] = [
+        ["document_producer", document.producer, "PDF:Producer"],
+        ["document_creator", document.creator, "PDF:Creator"],
+        ["document_pdf_version", document.version, "PDF:PDFVersion"],
+        ["document_created", document.created, "PDF:CreateDate"],
+        ["document_modified", document.modified, "PDF:ModifyDate"],
+      ];
+      for (const [signal, value, source] of documentRows) {
+        if (!value) continue;
+        items.push(
+          ev({
+            category: "metadata",
+            signal,
+            value,
+            source,
+            tier: "detected",
+            producer: meta.producer,
+            raw_ref: "raw/exiftool.json",
+          }),
+        );
+      }
+      const embedded = await extractEmbeddedImages(buf);
+      for (const image of embedded) {
+        if (!detectMagic(image).mime?.startsWith("image/")) continue;
+        const embeddedMeta = await extractMetadata(image);
+        const label = embeddedCameraLabel(embeddedMeta.make, embeddedMeta.model);
+        if (!label) continue;
+        items.push(
+          ev({
+            category: "metadata",
+            signal: "embedded_image_camera",
+            value: label,
+            source: "embedded image EXIF:Make, EXIF:Model",
+            tier: "detected",
+            producer: embeddedMeta.producer,
+            raw_ref: "raw/exiftool.json#/embedded/EXIF/Model",
+          }),
+        );
+      }
+      items.push(
+        ev({
+          category: "pixel",
+          signal: "rendered_page",
+          value: PDF_RENDER_NOTE,
+          source: PDF_RENDERER,
+          tier: "detected",
+          producer: PDF_RENDERER,
+          raw_ref: "raw/pdf-render",
+        }),
+      );
+    } else if (!meta.hasExif) {
       items.push(
         ev({
           category: "metadata",
@@ -268,7 +343,7 @@ export async function runPipeline(jobId: string): Promise<void> {
           category: "metadata",
           signal: "generator_string",
           value: g,
-          source: "XMP/EXIF/PNG text",
+          source: pdfDocument ? "PDF document metadata" : "XMP/EXIF/PNG text",
           tier: "detected",
           producer: meta.producer,
           raw_ref: "raw/exiftool.json",
@@ -452,16 +527,21 @@ export async function runPipeline(jobId: string): Promise<void> {
     const aiLabelsEnabled = gate?.value === true || gate?.value === "true";
 
     const tier = job.tier === "deep" ? "deep" : "quick";
-    const detectorRuns = await runDetectors(buf, tier);
+    const detectorRuns = await runDetectors(pdfDocument ? decode.previewJpeg : buf, tier);
     const aiUnavailable = shouldReleaseDeepHold(tier, detectorRuns);
-    const manipulationCheck = detectorRuns
+    const manipulationCheckRaw = detectorRuns
       .map((run) => (run.result ? manipulationCheckFromRaw(run.result) : null))
       .find((check) => check) ?? null;
+    const manipulationCheck = manipulationCheckRaw && pdfDocument
+      ? { ...manipulationCheckRaw, detail: `${manipulationCheckRaw.detail} ${PDF_CHECK_NOTE}` }
+      : manipulationCheckRaw;
     for (const run of detectorRuns) {
       await db.insert(rawOutputs).values({
         jobId,
         producer: run.result ? `${run.result.model_id}@${run.result.model_version}` : DETECTOR_PRODUCER,
-        payload: (run.result ?? { error: run.error, unavailable: true }) as unknown as Record<string, unknown>,
+        payload: (run.result
+          ? { ...run.result, rendition: Boolean(pdfDocument) }
+          : { error: run.error, unavailable: true }) as unknown as Record<string, unknown>,
       });
       // Labels stay off until the gate. A failed external check also adds no detector evidence,
       // so one vendor cannot decide the result on its own.
@@ -472,7 +552,7 @@ export async function runPipeline(jobId: string): Promise<void> {
           ev({
             category: "model",
             signal: band === "strong" ? "detector_strong" : "detector_weak",
-            value: band,
+            value: pdfDocument ? `${band}. ${PDF_CHECK_NOTE}` : band,
             source: "detector-adapter",
             tier: "inferred",
             producer: DETECTOR_PRODUCER,
@@ -486,7 +566,7 @@ export async function runPipeline(jobId: string): Promise<void> {
           ev({
             category: "model",
             signal: "face_manipulation",
-            value: "strong",
+            value: pdfDocument ? `strong. ${PDF_CHECK_NOTE}` : "strong",
             source: "detector-adapter",
             tier: "inferred",
             producer: DETECTOR_PRODUCER,
@@ -515,6 +595,8 @@ export async function runPipeline(jobId: string): Promise<void> {
         sha256: hash,
         phash,
         multi_frame_note: decode.primaryFrameNote,
+        page_count: pdfDocument ? 1 : null,
+        preview_note: pdfDocument ? PDF_RENDER_NOTE : null,
       },
       timeline,
       c2pa: {

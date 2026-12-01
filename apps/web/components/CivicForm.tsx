@@ -5,6 +5,9 @@ import { putFile } from "@/lib/put-file";
 
 type Kind = "viral_media" | "result_sheet" | "incident";
 
+const IMAGE_ACCEPT =
+  "image/jpeg,image/png,image/webp,image/heic,image/heif,image/tiff,.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff";
+
 const INCIDENTS = [
   ["intimidation", "Intimidation or threats"],
   ["vote_buying", "Vote-buying allegation"],
@@ -61,7 +64,11 @@ export function CivicForm({ kind }: { kind: Kind }) {
       return;
     }
     if ((kind === "viral_media" || kind === "result_sheet") && !sourceUrl.trim() && !file) {
-      setError("Add a still image or a link to the post.");
+      setError(
+        kind === "result_sheet"
+          ? "Add a still image, a single-page PDF, or a link to the post."
+          : "Add a still image or a link to the post.",
+      );
       return;
     }
     if (kind === "incident" && !category) {
@@ -73,7 +80,15 @@ export function CivicForm({ kind }: { kind: Kind }) {
       return;
     }
     if (file && (file.type.startsWith("video/") || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.name))) {
-      setError("This form accepts a still image, not a video file. Paste the link to the post instead.");
+      setError(
+        kind === "result_sheet"
+          ? "This form accepts a still image or a single-page PDF, not a video file. Paste the link to the post instead."
+          : "This form accepts a still image, not a video file. Paste the link to the post instead.",
+      );
+      return;
+    }
+    if (kind !== "result_sheet" && file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name))) {
+      setError("This form accepts a still image, not a PDF.");
       return;
     }
     setPending(true);
@@ -264,17 +279,31 @@ export function CivicForm({ kind }: { kind: Kind }) {
         <input value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} inputMode="url" maxLength={2000} placeholder="https://" />
       </label>
       <label>
-        Still image, if you have one
-        <span className="field-hint">JPEG, PNG, WebP, HEIC or TIFF. Video files are not accepted.</span>
+        {kind === "result_sheet" ? "Still image or single-page PDF, if you have one" : "Still image, if you have one"}
+        <span className="field-hint">
+          {kind === "result_sheet"
+            ? "JPEG, PNG, WebP, HEIC, TIFF, or a single-page PDF. Video files are not accepted."
+            : "JPEG, PNG, WebP, HEIC or TIFF. Video files are not accepted."}
+        </span>
         <input
           type="file"
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/tiff,.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff"
+          accept={kind === "result_sheet" ? `${IMAGE_ACCEPT},application/pdf,.pdf` : IMAGE_ACCEPT}
           onChange={(e) => {
             const next = e.target.files?.[0] ?? null;
             if (next && (next.type.startsWith("video/") || /\.(mp4|mov|webm|mkv|avi)$/i.test(next.name))) {
               e.target.value = "";
               setFile(null);
-              setError("This form accepts a still image, not a video file. Paste the link to the post instead.");
+              setError(
+                kind === "result_sheet"
+                  ? "This form accepts a still image or a single-page PDF, not a video file. Paste the link to the post instead."
+                  : "This form accepts a still image, not a video file. Paste the link to the post instead.",
+              );
+              return;
+            }
+            if (kind !== "result_sheet" && next && (next.type === "application/pdf" || /\.pdf$/i.test(next.name))) {
+              e.target.value = "";
+              setFile(null);
+              setError("This form accepts a still image, not a PDF.");
               return;
             }
             setError(null);

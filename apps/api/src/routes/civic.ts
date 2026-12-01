@@ -89,7 +89,11 @@ civicRoutes.post("/civic/cases", async (c) => {
 
   let screened: { sha256: string; mime: string; byteSize: number; fileName: string | null } | null = null;
   if (submission.assetId) {
-    const screen = await screenCivicAsset(submission.assetId, { userId: auth.user?.id ?? null, anonId: auth.anon?.id ?? null });
+    const screen = await screenCivicAsset(
+      submission.assetId,
+      { userId: auth.user?.id ?? null, anonId: auth.anon?.id ?? null },
+      { allowPdf: submission.caseType === "result_sheet" },
+    );
     if (!screen.ok) {
       return c.json(apiError(screen.code, screen.message, auth.requestId), screen.status as 400 | 404 | 409 | 503);
     }
@@ -156,7 +160,7 @@ civicRoutes.post("/civic/cases", async (c) => {
   if (screened && submission.assetId) {
     await db.insert(civicEvidenceItems).values({
       caseId: id,
-      evidenceType: "submitted_image",
+      evidenceType: screened.mime === "application/pdf" ? "submitted_document" : "submitted_image",
       assetId: submission.assetId,
       sha256: screened.sha256,
       mimeType: screened.mime,
@@ -252,7 +256,12 @@ civicRoutes.get("/civic/cases/:reference", async (c) => {
       mimeType: civicEvidenceItems.mimeType,
     })
     .from(civicEvidenceItems)
-    .where(and(eq(civicEvidenceItems.caseId, row.id), eq(civicEvidenceItems.evidenceType, "submitted_image")));
+    .where(
+      and(
+        eq(civicEvidenceItems.caseId, row.id),
+        inArray(civicEvidenceItems.evidenceType, ["submitted_image", "submitted_document"]),
+      ),
+    );
   const sources = await db
     .select({ sourceType: civicSources.sourceType, url: civicSources.url, notes: civicSources.reliabilityNotes })
     .from(civicSources)
@@ -280,7 +289,11 @@ civicRoutes.get("/civic/cases/:reference", async (c) => {
       ? OBSERVATION_BASIS_LABEL[row.observationBasis as keyof typeof OBSERVATION_BASIS_LABEL] ?? row.observationBasis
       : null,
     restricted_handling: row.restrictedHandling || row.sensitivityLevel === "restricted",
-    evidence: evidence.map((item) => ({ kind: "image", file_name: item.fileName, mime_type: item.mimeType })),
+    evidence: evidence.map((item) => ({
+      kind: item.mimeType === "application/pdf" ? "pdf" : "image",
+      file_name: item.fileName,
+      mime_type: item.mimeType,
+    })),
     sources: sources
       .filter((item) => item.sourceType !== "context")
       .map((item) => ({ kind: item.sourceType, url: item.url, notes: item.notes })),

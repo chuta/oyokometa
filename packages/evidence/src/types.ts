@@ -83,6 +83,8 @@ export type FindingsObject = {
     sha256: string;
     phash: string | null;
     multi_frame_note: string | null;
+    page_count?: number | null;
+    preview_note?: string | null;
   };
   c2pa: {
     state: C2paState;

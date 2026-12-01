@@ -151,7 +151,7 @@ export function AnalyzeForm() {
         className="drop"
         tabIndex={0}
         role="button"
-        aria-label="Choose an image to analyze"
+        aria-label="Choose an image or a single-page PDF to analyze"
         aria-busy={busy}
         onClick={() => !busy && input.current?.click()}
         onKeyDown={(e) => {
@@ -165,21 +165,23 @@ export function AnalyzeForm() {
         }}
         onPaste={(e) => {
           if (busy) return;
-          const item = [...e.clipboardData.items].find((i) => i.type.startsWith("image/"));
+          const item = [...e.clipboardData.items].find(
+            (i) => i.type.startsWith("image/") || i.type === "application/pdf",
+          );
           const blob = item?.getAsFile();
           if (blob) onFile(blob);
         }}
       >
         <p className="text-lg font-medium">Drop, paste, or choose a file</p>
         <p className="text-sm text-muted mt-2">
-          {file ? file.name : "JPEG, PNG, WebP, HEIC/HEIF, TIFF · 25 MB"}
+          {file ? file.name : "JPEG, PNG, WebP, HEIC/HEIF, TIFF, or a single-page PDF · 25 MB"}
         </p>
         <input
           ref={input}
           className="sr-only"
           type="file"
           disabled={busy}
-          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/tiff,.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff"
+          accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/tiff,application/pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.tif,.tiff,.pdf"
           onChange={(e) => onFile(e.target.files?.[0] ?? null)}
         />
       </div>

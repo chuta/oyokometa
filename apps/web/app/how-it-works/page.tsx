@@ -16,12 +16,14 @@ export default function HowPage() {
         fake verdict.
       </p>
 
-      <h2 className="text-2xl mt-10 mb-3">1. Analyze an image</h2>
+      <h2 className="text-2xl mt-10 mb-3">1. Analyze a file</h2>
       <p>
-        <a href="/analyze">Upload an image</a> to examine the evidence in the file. Still images
-        only: JPEG, PNG, WebP, HEIC/HEIF or TIFF, up to 25 MB. A free Quick Scan runs this
-        inspection. Deep Analysis is a deeper pass and can include additional detection tools.
-        Results from those tools are shown only when the check is available.
+        <a href="/analyze">Upload a still image or a single-page PDF</a> to examine the evidence in
+        the file. JPEG, PNG, WebP, HEIC/HEIF, TIFF, or one PDF page, up to 25 MB. A PDF with more
+        than one page is refused. The page shown in the report is a render of the PDF, not the
+        original camera file. A free Quick Scan runs this inspection. Deep Analysis is a deeper pass
+        and can include additional detection tools. Results from those tools are shown only when the
+        check is available.
       </p>
       <ul className="list-disc pl-6 mt-4 space-y-2">
         <li>

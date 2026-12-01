@@ -123,10 +123,12 @@ export function CivicReceipt({ reference }: { reference: string }) {
       <p>{receipt.contributor_explanation || "None given."}</p>
       {receipt.evidence.length ? (
         <>
-          <h2>Image</h2>
+          <h2>File</h2>
           <ul>
             {receipt.evidence.map((item) => (
-              <li key={item.file_name ?? item.kind}>{item.file_name ?? "Still image"}</li>
+              <li key={item.file_name ?? item.kind}>
+                {item.file_name ?? (item.kind === "pdf" ? "Single-page PDF" : "Still image")}
+              </li>
             ))}
           </ul>
         </>

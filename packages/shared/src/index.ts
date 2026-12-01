@@ -23,12 +23,16 @@ export const MAGIC: Record<string, { mime: string; ext: string }> = {
   "52494646": { mime: "image/webp", ext: "webp" },
   "49492a00": { mime: "image/tiff", ext: "tiff" },
   "4d4d002a": { mime: "image/tiff", ext: "tiff" },
+  "25504446": { mime: "application/pdf", ext: "pdf" },
 };
 
 export function detectMagic(buf: Uint8Array): {
   mime: string | null;
   mismatchHint: boolean;
 } {
+  if (buf.length >= 4 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) {
+    return { mime: "application/pdf", mismatchHint: false };
+  }
   if (buf.length < 12) return { mime: null, mismatchHint: false };
   const hex8 = [...buf.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("");
   if (hex8.startsWith("ffd8ff")) return { mime: "image/jpeg", mismatchHint: false };
@@ -59,6 +63,8 @@ export function extensionForMime(mime: string): string {
     case "image/heic":
     case "image/heif":
       return "heic";
+    case "application/pdf":
+      return "pdf";
     default:
       return "bin";
   }

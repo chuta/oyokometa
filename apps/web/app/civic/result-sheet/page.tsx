@@ -14,7 +14,7 @@ export default function ResultSheetPage() {
       <h1 className="text-4xl mb-3">Check a polling-unit result sheet</h1>
       <p className="text-muted mb-4">
         You do not have to say that fraud occurred. Say what is being claimed, then what specifically
-        you want checked.
+        you want checked. Attach a still image or a single-page PDF.
       </p>
       <CivicForm kind="result_sheet" />
     </article>

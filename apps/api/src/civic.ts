@@ -306,9 +306,15 @@ export function parseCivicSubmission(body: unknown): { ok: true; value: CivicSub
 
   const assetRaw = clip(raw.asset_id, 80);
   const assetId = assetRaw ? assetRaw : null;
-  if (assetId && !UUID_RE.test(assetId)) return { ok: false, message: "Upload the image again." };
+  if (assetId && !UUID_RE.test(assetId)) return { ok: false, message: "Upload the file again." };
   if ((caseType === "viral_media" || caseType === "result_sheet") && !sourceUrl && !assetId) {
-    return { ok: false, message: "Add a still image or a link to the post." };
+    return {
+      ok: false,
+      message:
+        caseType === "result_sheet"
+          ? "Add a still image, a single-page PDF, or a link to the post."
+          : "Add a still image or a link to the post.",
+    };
   }
 
   const contributorExplanation =

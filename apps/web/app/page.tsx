@@ -31,8 +31,8 @@ export default function HomePage() {
               <span>Submit a polling-unit sheet. Preserve the file and review its provenance. Not an official result.</span>
             </a>
             <a className="action-card" href="/analyze">
-              <strong>Analyze an image</strong>
-              <span>Free Quick Scan. Inspect the file, its metadata and technical signals.</span>
+              <strong>Analyze a file</strong>
+              <span>Free Quick Scan of a still image or a single-page PDF.</span>
             </a>
             <a className="action-card" href="/capture">
               <strong>Capture a photo</strong>
@@ -45,7 +45,7 @@ export default function HomePage() {
           </div>
           <p className="meta-line">
             Forensic signals can be uncertain. A file&apos;s provenance does not establish whether
-            the event depicted actually happened. Still images only.
+            the event depicted actually happened. Still images, or a single-page PDF.
           </p>
         </div>
       </section>
@@ -100,7 +100,7 @@ export default function HomePage() {
             </a>
             <a className="civic-path" href="/civic/result-sheet">
               <strong>Check a sheet</strong>
-              <span>A polling-unit result sheet. The figures you send are not official results.</span>
+              <span>A polling-unit result sheet, as a still image or a single-page PDF. The figures you send are not official results.</span>
             </a>
             <a className="civic-path" href="/civic/incident">
               <strong>Report an incident</strong>
@@ -151,13 +151,13 @@ const audiences = [
   {
     audience: "Everyday users",
     need: "A fast, plain answer about a suspicious image, where they already are",
-    action: "Analyze an image",
+    action: "Analyze a file",
     href: "/analyze",
   },
   {
     audience: "Journalists and fact-checkers",
     need: "Evidence they can cite, share and defend before publishing",
-    action: "Analyze an image",
+    action: "Analyze a file",
     href: "/analyze",
   },
   {

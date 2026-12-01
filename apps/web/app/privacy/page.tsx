@@ -78,7 +78,8 @@ export default function PrivacyPage() {
       </ul>
       <p>
         A file can carry a camera model, a date, a location, or an author tag that is not visible in
-        the picture. Uploading it can disclose that information.
+        the picture. A PDF can also hold names and other text that are not visible in the page image
+        we render. Uploading it can disclose that information.
       </p>
 
       <h3>Capture</h3>
@@ -106,7 +107,7 @@ export default function PrivacyPage() {
       <h3>Civic Evidence</h3>
       <p>
         A civic submission can include the claim, a separate explanation, a specific check question
-        on a result sheet, a still image or link, optional contact details, case status, review notes,
+        on a result sheet, a still image, a single-page PDF, or a link, optional contact details, case status, review notes,
         evidence references, and audit rows. Follow-up notes, capture photos, appeals, and corrections
         are stored with the case.
       </p>

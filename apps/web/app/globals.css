@@ -1041,6 +1041,12 @@ textarea {
   background: #0c0c0c;
 }
 
+.report-preview-note {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .report-preview-empty {
   display: grid;
   place-items: center;

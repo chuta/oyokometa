@@ -18,9 +18,10 @@ import { audit } from "../audit.js";
 import { purgeAssetBytes, purgeJob } from "../purge.js";
 import { priceChangedResponse, priceConfirmed } from "../price-check.js";
 import { manipulationCheckFromRaw, type FindingsObject } from "@oyokometa/evidence";
+import { PDF_UNREADABLE_MESSAGE } from "@oyokometa/worker";
 
 const ERROR_MESSAGES = {
-  unsupported_type: "This file type is not supported. Use JPEG, PNG, WebP, HEIC/HEIF or TIFF.",
+  unsupported_type: "This file type is not supported. Use JPEG, PNG, WebP, HEIC/HEIF, TIFF, or a single-page PDF.",
   too_large: "This file exceeds the size or dimension limit.",
   corrupt: "This file could not be decoded.",
   malware_flagged: "This file was flagged by malware scanning and was not analyzed.",
@@ -28,6 +29,13 @@ const ERROR_MESSAGES = {
   timeout: "Analysis timed out. You were not charged.",
   service_unavailable: "The service is temporarily unavailable.",
 } as const satisfies Record<string, string>;
+
+function publicAnalysisError(code: string | null, message: string | null): string | null {
+  if (!code) return null;
+  if (code === "corrupt" && message === PDF_UNREADABLE_MESSAGE) return message;
+  if (code === "validation_error" && message) return message;
+  return ERROR_MESSAGES[code as keyof typeof ERROR_MESSAGES] ?? message;
+}
 
 export const analysisRoutes = new Hono();
 
@@ -163,9 +171,7 @@ analysisRoutes.get("/analyses/:id", async (c) => {
     stage: job.stage,
     tier: job.tier,
     error_code: job.errorCode,
-    error_message: job.errorCode
-      ? ERROR_MESSAGES[job.errorCode as keyof typeof ERROR_MESSAGES] ?? job.errorMessage
-      : null,
+    error_message: publicAnalysisError(job.errorCode, job.errorMessage),
     findings: attachManipulationCheck(job.findings, raw.map((row) => row.payload)),
     preview_url: asset?.previewKey ? `/api/v1/previews/${asset.id}` : null,
     created_at: job.createdAt,

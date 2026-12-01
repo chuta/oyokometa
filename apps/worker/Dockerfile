@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      python3 make g++ libvips42 libheif1 exiftool \
+      python3 make g++ libvips42 libheif1 exiftool poppler-utils \
     && rm -rf /var/lib/apt/lists/*
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc ./
 COPY apps ./apps

@@ -40,6 +40,11 @@ export function FindingsDashboard({
   const [details, setDetails] = useState(false);
   const item = (id: string) => findings.evidence.find((e) => e.id === id);
   const camera = evidenceBySignal(findings, "camera_make_model");
+  const embeddedCamera = evidenceBySignal(findings, "embedded_image_camera");
+  const producer = evidenceBySignal(findings, "document_producer");
+  const creator = evidenceBySignal(findings, "document_creator");
+  const documentAside = [producer?.value, creator?.value].filter(Boolean).join(" · ");
+  const showDocument = findings.identity.detected_type === "application/pdf" || Boolean(producer || creator);
   const software = evidenceBySignal(findings, "software_trace");
   const cameraCount = findings.evidence.filter((e) => e.signal.startsWith("camera_") || e.signal === "maker_notes").length;
   const timelineConflict = findings.timeline.some((t) => t.anomaly);
@@ -70,10 +75,15 @@ export function FindingsDashboard({
           {previewUrl ? (
             // Preview is re-encoded and metadata-stripped (SE-4)
             // eslint-disable-next-line @next/next/no-img-element
-            <img className="report-preview" src={previewUrl} alt="Metadata-stripped preview of the submitted file" />
+            <img
+              className="report-preview"
+              src={previewUrl}
+              alt={findings.identity.preview_note ?? "Metadata-stripped preview of the submitted file"}
+            />
           ) : (
             <p className="report-preview report-preview-empty">No preview for this file.</p>
           )}
+          {findings.identity.preview_note ? <p className="report-preview-note">{findings.identity.preview_note}</p> : null}
           <div className="report-file-id">
             {previewUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -124,6 +134,12 @@ export function FindingsDashboard({
                 <>
                   <dt>Orientation</dt>
                   <dd>{findings.identity.orientation}</dd>
+                </>
+              ) : null}
+              {findings.identity.page_count ? (
+                <>
+                  <dt>Pages</dt>
+                  <dd>{findings.identity.page_count}</dd>
                 </>
               ) : null}
             </dl>
@@ -202,11 +218,30 @@ export function FindingsDashboard({
                 <h3>Evidence summary</h3>
                 <EvidenceRow
                   title="Camera evidence"
-                  mark={camera ? "Detected" : "Not recorded"}
-                  detail={camera ? "Camera make and model were read from the file." : findings.categories.origin.summary}
+                  mark={camera || embeddedCamera ? "Detected" : "Not recorded"}
+                  detail={
+                    camera
+                      ? "Camera make and model were read from the file."
+                      : embeddedCamera
+                        ? embeddedCamera.value
+                        : findings.categories.origin.summary
+                  }
                   aside={camera?.value}
                   onOpen={() => setOpen("origin")}
                 />
+                {showDocument ? (
+                  <EvidenceRow
+                    title="Document"
+                    mark={producer || creator ? "Detected" : "Not recorded"}
+                    detail={
+                      producer || creator
+                        ? "Producer and creator are document metadata. They are not a camera."
+                        : "No producer or creator was recorded in this PDF."
+                    }
+                    aside={documentAside || undefined}
+                    onOpen={() => setTab("metadata")}
+                  />
+                ) : null}
                 <EvidenceRow
                   title="Software trace"
                   mark={software ? "Detected" : "Not recorded"}
@@ -455,6 +490,7 @@ function typeLabel(mime: string) {
   if (mime === "image/webp") return "WebP";
   if (mime === "image/tiff") return "TIFF";
   if (mime === "image/heic" || mime === "image/heif") return "HEIC";
+  if (mime === "application/pdf") return "PDF";
   return mime;
 }
 

@@ -218,7 +218,7 @@ export function RequestSolutionForm() {
             Return to the platform
           </a>
           <a className="btn btn-secondary" href="/analyze">
-            Analyze an image
+            Analyze a file
           </a>
         </p>
       </section>

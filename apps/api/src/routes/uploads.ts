@@ -9,7 +9,7 @@ import { notFound } from "../session.js";
 import { eq } from "drizzle-orm";
 
 const ERROR_MESSAGES = {
-  unsupported_type: "This file type is not supported. Use JPEG, PNG, WebP, HEIC/HEIF or TIFF.",
+  unsupported_type: "This file type is not supported. Use JPEG, PNG, WebP, HEIC/HEIF, TIFF, or a single-page PDF.",
   too_large: "This file exceeds the size or dimension limit.",
   corrupt: "This file could not be decoded.",
   malware_flagged: "This file was flagged by malware scanning and was not analyzed.",

@@ -95,7 +95,7 @@ export async function acceptCaptureFrame(input: {
       return { ok: false, status: 400, code: ERROR_CODES.too_large, message: MESSAGES.too_large };
     }
     const magic = detectMagic(input.buf);
-    if (!magic.mime) {
+    if (!magic.mime?.startsWith("image/")) {
       await reopen(request.id);
       return { ok: false, status: 400, code: ERROR_CODES.unsupported_type, message: MESSAGES.unsupported_type };
     }

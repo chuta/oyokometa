@@ -34,7 +34,7 @@ export default function CivicPage() {
         </article>
         <article className="service-card">
           <h2>Check a polling-unit result sheet</h2>
-          <p>Send the sheet and the concern. The figures are not official results.</p>
+          <p>Send the sheet as a still image or a single-page PDF, and the concern. The figures are not official results.</p>
           <a className="btn" href="/civic/result-sheet">
             Check a sheet
           </a>
